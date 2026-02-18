@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PILA BOOK STORE | Premium E-Books</title>
+    <meta name="description"
+        content="Discover professional and high-quality e-books at PILA BOOK STORE. Comic books, tech, fiction and more.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="bg-animation" id="bg-animation"></div>
+
+    <nav>
+        <div class="logo">PILA BOOK STORE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li class="dropdown">
+                <a>Categories <i class="fas fa-chevron-down"></i></a>
+                <div class="dropdown-content">
+                    <a href="store.html?category=Comic">Comic Books</a>
+                    <a href="store.html?category=Fiction">Fiction</a>
+                    <a href="store.html?category=Tech">Technology</a>
+                    <a href="store.html?category=Business">Business</a>
+                </div>
+            </li>
+            <li><a href="store.html">Shop</a></li>
+            <li><a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count"
+                        id="cart-count">0</span></a></li>
+            <li><a href="login.html" class="btn-primary" id="login-nav-link">Sign In</a></li>
+            <li><a href="admin.html" id="admin-link" style="display:none;">Admin</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero reveal">
+        <h1>Read Beyond <br><span style="color: var(--primary)">Boundaries.</span></h1>
+        <p>Your gateway to thousands of digital adventures. Premium e-books delivered instantly to your device. Start
+            your journey today.</p>
+        <div class="hero-btns">
+            <a href="store.html" class="btn-primary">Explore Collection</a>
+            <a href="#featured" class="btn-primary"
+                style="background: var(--glass); margin-left:1rem; border:1px solid var(--glass-border)">View
+                Featured</a>
+        </div>
+    </header>
+
+    <section class="container" id="featured">
+        <div class="section-title">
+            <h2>Featured Books</h2>
+            <a href="store.html" style="font-size: 1rem; color: var(--primary); text-decoration: none;">View All →</a>
+        </div>
+        <div class="book-grid" id="featured-books">
+            <!-- Books will be injected by JS -->
+        </div>
+    </section>
+
+    <section class="container reveal" id="about-us"
+        style="background: var(--bg-card); border-radius: 30px; margin: 4rem 5%; padding: 4rem; border: 1px solid var(--glass-border);">
+        <h2 class="section-title">About PILA BOOK STORE</h2>
+        <p id="about-display" style="font-size: 1.2rem; line-height: 1.8; color: var(--text-muted); max-width: 900px;">
+        </p>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 PILA BOOK STORE. All rights reserved.</p>
+        <p style="margin-top: 1rem;">Crafted with ❤️ for book lovers.</p>
+    </footer>
+
+    <!-- Sample Reader Modal -->
+    <div id="sample-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="sample-text">
+                <!-- Sample content here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Background animation particles
+        const bg = document.getElementById('bg-animation');
+        for (let i = 0; i < 15; i++) {
+            const span = document.createElement('span');
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.top = Math.random() * 100 + 'vh';
+            span.style.animationDelay = Math.random() * 20 + 's';
+            span.style.width = (Math.random() * 30 + 10) + 'px';
+            span.style.height = span.style.width;
+            bg.appendChild(span);
+        }
+    </script>
+</body>
+
+</html>

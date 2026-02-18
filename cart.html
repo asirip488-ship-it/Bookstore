@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | PILA BOOK STORE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cart-item {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 110px;
+            border-radius: 8px;
+            margin-right: 1.5rem;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-summary {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            position: sticky;
+            top: 100px;
+        }
+
+        .total-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation" id="bg-animation"></div>
+
+    <nav>
+        <div class="logo">PILA BOOK STORE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="store.html">Shop</a></li>
+            <li><a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count"
+                        id="cart-count">0</span></a></li>
+            <li><a href="login.html" class="btn-primary" id="login-nav-link">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <section class="container">
+        <h2 class="section-title">Your Shopping Cart</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 350px; gap: 3rem;">
+            <div id="cart-items">
+                <!-- Cart items injected here -->
+            </div>
+
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <hr style="margin: 1.5rem 0; opacity: 0.1;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span>Books count:</span>
+                    <span id="summary-count">0</span>
+                </div>
+                <div class="total-price" id="total-price">$0.00</div>
+
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">Choose your preferred
+                    checkout method. We will direct you to finalize the order.</p>
+
+                <button onclick="checkout('whatsapp')" class="btn-primary"
+                    style="width: 100%; margin-bottom: 1rem; background: #25D366;">
+                    <i class="fab fa-whatsapp"></i> Buy via WhatsApp
+                </button>
+                <button onclick="checkout('email')" class="btn-primary"
+                    style="width: 100%; background: var(--primary);">
+                    <i class="fas fa-envelope"></i> Buy via Email
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/main.js"></script>
+    <script>
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const summaryCount = document.getElementById('summary-count');
+            const totalPrice = document.getElementById('total-price');
+
+            if (cart.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 5rem;"><h3>Your cart is empty</h3><br><a href="store.html" class="btn-primary">Go Shopping</a></div>';
+                summaryCount.innerText = '0';
+                totalPrice.innerText = '$0.00';
+                return;
+            }
+
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/100x150'">
+                    <div class="cart-item-info">
+                        <h4>${item.title}</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">${item.category}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="font-weight: 700; margin-bottom: 0.5rem;">$${item.price.toFixed(2)}</p>
+                        <button onclick="removeFromCart(${index})" style="background: none; border: none; color: #ff4d4d; cursor: pointer;"><i class="fas fa-trash"></i> Remove</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            summaryCount.innerText = cart.length;
+            totalPrice.innerText = `$${total.toFixed(2)}`;
+        }
+
+        async function checkout(method) {
+            if (cart.length === 0) return alert('Your cart is empty');
+
+            const userSession = JSON.parse(localStorage.getItem('pila_user'));
+            if (!userSession) {
+                alert('Please sign in to complete your order.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const orderBtn = document.querySelector(`.btn-primary[onclick="checkout('${method}')"]`);
+            const originalText = orderBtn.innerText;
+            orderBtn.innerText = "Processing Order...";
+            orderBtn.disabled = true;
+
+            try {
+                const orderData = {
+                    orderId: "ORD-" + Date.now(),
+                    customerEmail: userSession.email,
+                    items: cart,
+                    total: cart.reduce((sum, item) => sum + item.price, 0),
+                    status: 'Pending',
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // Save to Firebase
+                await db.collection("orders").add(orderData);
+
+                const bookTitles = cart.map(item => item.title).join(', ');
+                const message = `PILA BOOK STORE Order:%0A- Order ID: ${orderData.orderId}%0A- Books: ${bookTitles}%0A- Total: $${orderData.total.toFixed(2)}%0A- Customer: ${userSession.email}%0A- Status: ${orderData.status}`;
+
+                // Clear cart
+                localStorage.removeItem('pila_cart');
+
+                if (method === 'whatsapp') {
+                    window.open(`https://wa.me/?text=${message}`, '_blank');
+                } else {
+                    window.location.href = `mailto:admin@pilabooks.com?subject=New E-Book Order ${orderData.orderId}&body=${message}`;
+                }
+
+                alert('Order submitted successfully! You can track it in your downloads section.');
+                window.location.href = 'index.html';
+
+            } catch (error) {
+                console.error("Order Error:", error);
+                alert("Failed to submit order. Please try again.");
+                orderBtn.innerText = originalText;
+                orderBtn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initFirebaseData();
+            renderCart();
+        });
+    </script>
+</body>
+
+</html>

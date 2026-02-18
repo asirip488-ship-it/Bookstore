@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | PILA BOOK STORE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .admin-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--primary);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .edit-btn {
+            color: var(--secondary);
+        }
+
+        .delete-btn {
+            color: #ff4d4d;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation" id="bg-animation"></div>
+
+    <nav>
+        <div class="logo">PILA ADMIN</div>
+        <ul class="nav-links">
+            <li><a href="index.html">View Site</a></li>
+            <li><button onclick="logout()" class="btn-primary" style="background: var(--glass);">Logout</button></li>
+        </ul>
+    </nav>
+
+    <div class="admin-grid">
+        <aside class="admin-sidebar">
+            <ul>
+                <li class="active" onclick="showSection('manage-books')"><i class="fas fa-book"></i> Manage Books</li>
+                <li onclick="showSection('manage-orders')"><i class="fas fa-shopping-bag"></i> Manage Orders</li>
+                <li onclick="showSection('add-book')"><i class="fas fa-plus-circle"></i> Add New Book</li>
+                <li onclick="showSection('manage-categories')"><i class="fas fa-tags"></i> Manage Categories</li>
+                <li onclick="showSection('edit-about')"><i class="fas fa-info-circle"></i> Edit About Us</li>
+            </ul>
+        </aside>
+
+        <main class="admin-content">
+            <!-- Edit About Us Section -->
+            <section id="edit-about-section" style="display: none;">
+                <div class="section-title">
+                    <h2>Edit About Us</h2>
+                </div>
+                <div class="auth-container" style="max-width: 800px; margin: 0;">
+                    <form id="about-form">
+                        <div class="input-group">
+                            <label>Store Description</label>
+                            <textarea id="about-text" rows="10" required
+                                style="background: rgba(255,255,255,0.05); color:white; width:100%; border-radius:10px; border:1px solid var(--glass-border); padding:1rem; font-size: 1.1rem; line-height: 1.6;"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%">Update About Text</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Manage Categories Section -->
+            <section id="manage-categories-section" style="display: none;">
+                <div class="section-title">
+                    <h2>Book Categories</h2>
+                </div>
+                <div class="auth-container" style="max-width: 600px; margin: 0;">
+                    <form id="category-form" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                        <input type="text" id="new-category" placeholder="e.g. Science Fiction" required
+                            style="flex: 1; background: rgba(255,255,255,0.05); color:white; border-radius:10px; border:1px solid var(--glass-border); padding:1rem;">
+                        <button type="submit" class="btn-primary">Add</button>
+                    </form>
+                    <ul id="category-list" style="list-style: none;">
+                        <!-- Categories will be injected here -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Manage Orders Section -->
+            <section id="manage-orders-section" style="display: none;">
+                <div class="section-title">
+                    <h2>Customer Orders</h2>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Books</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Downloads</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-order-list">
+                        <!-- Orders will be injected here -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Manage Books Section -->
+            <section id="manage-books-section">
+                <div class="section-title">
+                    <h2>Book Inventory</h2>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Price</th>
+                            <th>Category</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-book-list">
+                        <!-- Admin books injected here -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Add/Edit Book Section -->
+            <section id="add-book-section" style="display: none;">
+                <div class="section-title">
+                    <h2 id="form-title">Add New E-Book</h2>
+                </div>
+                <form id="book-form" class="auth-container" style="max-width: 800px; margin: 0;">
+                    <input type="hidden" id="edit-id">
+                    <input type="hidden" id="firebase-id">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Book Title</label>
+                            <input type="text" id="title" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Author</label>
+                            <input type="text" id="author" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Price ($)</label>
+                            <input type="number" step="0.01" id="price" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Category</label>
+                            <select id="category" required style="background: rgba(255,255,255,0.05); color:white">
+                                <option value="Comic">Comic Book</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Tech">Technology</option>
+                                <option value="Business">Business</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="input-group">
+                            <label>Image URL (or folder path)</label>
+                            <input type="text" id="image" required placeholder="https://... or assets/img.jpg">
+                        </div>
+                        <div class="input-group">
+                            <label>Or Upload File (Fast)</label>
+                            <input type="file" id="file-upload" accept="image/*" style="padding: 0.6rem;">
+                        </div>
+                    </div>
+                    <div id="image-preview-container" style="margin-bottom: 1.5rem; display: none;">
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Preview:</p>
+                        <img id="form-image-preview" src=""
+                            style="width: 100px; height: 140px; border-radius: 8px; object-fit: cover; border: 1px solid var(--primary);">
+                    </div>
+                    <div class="input-group">
+                        <label>E-book Download Link (Secure)</label>
+                        <input type="text" id="download-url" placeholder="e.g. Google Drive or Dropbox link" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea id="description" rows="4" required
+                            style="background: rgba(255,255,255,0.05); color:white; width:100%; border-radius:10px; border:1px solid var(--glass-border); padding:1rem;"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Sample Content</label>
+                        <textarea id="sample" rows="6" required
+                            style="background: rgba(255,255,255,0.05); color:white; width:100%; border-radius:10px; border:1px solid var(--glass-border); padding:1rem;"></textarea>
+                    </div>
+                    <div style="display:flex; gap: 1rem;">
+                        <button type="submit" class="btn-primary" style="flex: 1;">Save Book</button>
+                        <button type="button" onclick="showSection('manage-books')" class="btn-primary"
+                            style="flex: 1; background: var(--glass);">Cancel</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Check if Admin
+        const user = JSON.parse(localStorage.getItem('pila_user'));
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'login.html';
+        }
+
+        async function logout() {
+            await auth.signOut();
+            localStorage.removeItem('pila_user');
+            window.location.href = 'index.html';
+        }
+
+        function showSection(section) {
+            document.getElementById('manage-orders-section').style.display = section === 'manage-orders' ? 'block' : 'none';
+            document.getElementById('manage-books-section').style.display = section === 'manage-books' ? 'block' : 'none';
+            document.getElementById('add-book-section').style.display = section === 'add-book' ? 'block' : 'none';
+            document.getElementById('manage-categories-section').style.display = section === 'manage-categories' ? 'block' : 'none';
+            document.getElementById('edit-about-section').style.display = section === 'edit-about' ? 'block' : 'none';
+
+            // Review sidebar indices since we added orders
+            const items = document.querySelectorAll('.admin-sidebar li');
+            items.forEach(li => li.classList.remove('active'));
+            if (section === 'manage-books') items[0].classList.add('active');
+            if (section === 'manage-orders') {
+                items[1].classList.add('active');
+                renderAdminOrders();
+            }
+            if (section === 'add-book') items[2].classList.add('active');
+            if (section === 'manage-categories') items[3].classList.add('active');
+            if (section === 'edit-about') items[4].classList.add('active');
+
+            if (section === 'add-book') {
+                document.getElementById('book-form').reset();
+                document.getElementById('form-title').innerText = 'Add New E-Book';
+                document.getElementById('edit-id').value = '';
+                document.getElementById('firebase-id').value = '';
+                document.getElementById('image-preview-container').style.display = 'none';
+                populateCategorySelect();
+            }
+            if (section === 'manage-categories') {
+                renderCategories();
+            }
+            if (section === 'edit-about') {
+                document.getElementById('about-text').value = aboutContent;
+            }
+        }
+
+        // Image Preview & Upload Logic
+        document.getElementById('file-upload').addEventListener('change', async function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const uploadBtn = document.querySelector('button[type="submit"]');
+            const originalText = uploadBtn.innerText;
+            uploadBtn.innerText = "Processing Image...";
+            uploadBtn.disabled = true;
+
+            try {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    const base64String = event.target.result;
+                    document.getElementById('image').value = base64String;
+                    updatePreview(base64String);
+                    uploadBtn.innerText = originalText;
+                    uploadBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+
+                // NOTE: Once published online, I recommend using a cloud service like Cloudinary
+                // so your images are accessible to all customers instantly.
+            } catch (err) {
+                console.error(err);
+                uploadBtn.disabled = false;
+                uploadBtn.innerText = originalText;
+            }
+        });
+
+        document.getElementById('image').addEventListener('input', function (e) {
+            updatePreview(e.target.value);
+        });
+
+        function updatePreview(url) {
+            const container = document.getElementById('image-preview-container');
+            const img = document.getElementById('form-image-preview');
+            if (url) {
+                img.src = url;
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        document.getElementById('about-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = document.getElementById('about-text').value;
+            await db.collection("config").doc("about").set({ text: text });
+            aboutContent = text;
+            alert('About Us text updated on Firebase!');
+        });
+
+        function populateCategorySelect() {
+            const select = document.getElementById('category');
+            select.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('category-list');
+            list.innerHTML = categories.map(cat => `
+                <li style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--glass-border);">
+                    <span>${cat}</span>
+                    <button onclick="deleteCategory('${cat}')" class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                </li>
+            `).join('');
+        }
+
+        document.getElementById('category-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newCat = document.getElementById('new-category').value.trim();
+            if (newCat && !categories.includes(newCat)) {
+                await db.collection("categories").doc(newCat).set({});
+                categories.push(newCat);
+                document.getElementById('new-category').value = '';
+                renderCategories();
+            }
+        });
+
+        async function deleteCategory(cat) {
+            if (confirm(`Delete category "${cat}"?`)) {
+                await db.collection("categories").doc(cat).delete();
+                categories = categories.filter(c => c !== cat);
+                renderCategories();
+            }
+        }
+
+        function renderAdminBooks() {
+            const container = document.getElementById('admin-book-list');
+            container.innerHTML = '';
+
+            books.forEach(book => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><img src="${book.image}" style="width: 50px; border-radius: 4px;" onerror="this.src='https://via.placeholder.com/50'"></td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>$${book.price.toFixed(2)}</td>
+                    <td>${book.category}</td>
+                    <td>
+                        <button onclick="editBook(${book.id})" class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteBook(${book.id})" class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        document.getElementById('book-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const firebaseId = document.getElementById('firebase-id').value;
+
+            const bookData = {
+                id: editId ? parseInt(editId) : Date.now(),
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                price: parseFloat(document.getElementById('price').value),
+                category: document.getElementById('category').value,
+                image: document.getElementById('image').value,
+                downloadUrl: document.getElementById('download-url').value,
+                description: document.getElementById('description').value,
+                sample: document.getElementById('sample').value
+            };
+
+            if (firebaseId) {
+                await db.collection("books").doc(firebaseId).update(bookData);
+                const idx = books.findIndex(b => b.firebaseId === firebaseId);
+                books[idx] = { firebaseId, ...bookData };
+            } else {
+                const docRef = await db.collection("books").add(bookData);
+                books.push({ firebaseId: docRef.id, ...bookData });
+            }
+
+            alert('Book saved to Firebase!');
+            showSection('manage-books');
+            renderAdminBooks();
+        });
+
+        async function deleteBook(id) {
+            const book = books.find(b => b.id === id);
+            if (book && confirm('Are you sure you want to delete this book?')) {
+                if (book.firebaseId) {
+                    await db.collection("books").doc(book.firebaseId).delete();
+                }
+                books = books.filter(b => b.id !== id);
+                renderAdminBooks();
+            }
+        }
+
+        function editBook(id) {
+            const book = books.find(b => b.id === id);
+            if (book) {
+                showSection('add-book');
+                populateCategorySelect();
+                document.getElementById('form-title').innerText = 'Edit E-Book';
+                document.getElementById('edit-id').value = book.id;
+                document.getElementById('firebase-id').value = book.firebaseId || '';
+                document.getElementById('title').value = book.title;
+                document.getElementById('author').value = book.author;
+                document.getElementById('price').value = book.price;
+                document.getElementById('category').value = book.category;
+                document.getElementById('image').value = book.image;
+                document.getElementById('download-url').value = book.downloadUrl || '';
+                document.getElementById('description').value = book.description;
+                document.getElementById('sample').value = book.sample;
+                updatePreview(book.image);
+            }
+        }
+
+        async function renderAdminOrders() {
+            const container = document.getElementById('admin-order-list');
+            if (!container) return;
+            container.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">Loading Orders...</td></tr>';
+
+            try {
+                const snapshot = await db.collection("orders").orderBy("timestamp", "desc").get();
+                container.innerHTML = '';
+
+                if (snapshot.empty) {
+                    container.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No orders yet.</td></tr>';
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    const bookList = order.items.map(i => i.title).join(', ');
+
+                    // Create download status display
+                    let downloadStatusHtml = '<div style="font-size: 0.75rem;">';
+                    order.items.forEach((item, idx) => {
+                        const status = item.downloadStatus || 'available';
+                        const icon = status === 'used' ? '✓' : '○';
+                        const color = status === 'used' ? '#00ff88' : '#ffcc00';
+                        const timestamp = item.downloadedAt ? `<br><span style="color: var(--text-muted); font-size: 0.65rem;">${new Date(item.downloadedAt).toLocaleString()}</span>` : '';
+                        downloadStatusHtml += `<div style="color: ${color}; margin-bottom: 3px;">${icon} ${item.title.substring(0, 20)}...${timestamp}</div>`;
+                    });
+                    downloadStatusHtml += '</div>';
+
+                    const tr = document.createElement('tr');
+
+                    tr.innerHTML = `
+                        <td>${order.orderId}</td>
+                        <td style="font-size: 0.8rem;">${order.customerEmail}</td>
+                        <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${bookList}</td>
+                        <td>$${order.total.toFixed(2)}</td>
+                        <td><span class="badge" style="background: ${getStatusColor(order.status)}; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem;">${order.status}</span></td>
+                        <td>${downloadStatusHtml}</td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <input type="text" placeholder="Personal Link (Optional)" 
+                                       value="${order.personalLink || ''}" 
+                                       onchange="updateOrderLink('${doc.id}', this.value)"
+                                       style="background: #1a1b23; color: white; border: 1px solid var(--glass-border); padding: 5px; border-radius: 5px; font-size: 0.7rem;">
+                                <select onchange="updateOrderStatus('${doc.id}', this.value)" style="background: #1a1b23; color: white; border: 1px solid var(--glass-border); padding: 5px; border-radius: 5px; font-size: 0.8rem;">
+                                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="Confirmed" ${order.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                                    <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                </select>
+                                <button onclick="resetDownloads('${doc.id}')" class="btn-primary" style="font-size: 0.7rem; padding: 5px 8px; background: #ff9900;">
+                                    <i class="fas fa-redo"></i> Reset Downloads
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    container.appendChild(tr);
+                });
+            } catch (error) {
+                console.error("Fetch Orders Error:", error);
+                container.innerHTML = '<tr><td colspan="7" style="text-align:center; color: red;">Error loading orders</td></tr>';
+            }
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'Pending': return '#ffcc00';
+                case 'Confirmed': return '#00ccff';
+                case 'Delivered': return '#00ff88';
+                case 'Cancelled': return '#ff4d4d';
+                default: return 'var(--primary)';
+            }
+        }
+
+        async function updateOrderStatus(docId, newStatus) {
+            try {
+                await db.collection("orders").doc(docId).update({ status: newStatus });
+                alert(`Order marked as ${newStatus}`);
+                renderAdminOrders();
+            } catch (error) {
+                alert("Failed to update status");
+            }
+        }
+
+        async function updateOrderLink(docId, newLink) {
+            try {
+                await db.collection("orders").doc(docId).update({ personalLink: newLink });
+                alert("Personal link updated!");
+            } catch (error) {
+                alert("Failed to update link");
+            }
+        }
+
+        async function resetDownloads(docId) {
+            if (!confirm('⚠️ Reset download limits for this order?\n\nThis will allow the customer to download all books in this order again.')) {
+                return;
+            }
+
+            try {
+                const orderRef = db.collection("orders").doc(docId);
+                const orderDoc = await orderRef.get();
+                const orderData = orderDoc.data();
+
+                // Reset download status for all items
+                orderData.items.forEach(item => {
+                    item.downloadStatus = 'available';
+                    delete item.downloadedAt;
+                });
+
+                await orderRef.update({
+                    items: orderData.items
+                });
+
+                alert('✓ Download limits reset successfully!\n\nThe customer can now download their books again.');
+                renderAdminOrders();
+            } catch (error) {
+                console.error('Reset error:', error);
+                alert('Failed to reset downloads. Please try again.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initFirebaseData();
+            renderAdminBooks();
+        });
+    </script>
+</body>
+
+</html>

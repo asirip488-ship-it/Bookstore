@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Details | PILA BOOK STORE</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .details-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 4rem;
+            margin-top: 2rem;
+        }
+
+        .details-img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .badge {
+            background: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation" id="bg-animation"></div>
+
+    <nav>
+        <div class="logo">PILA BOOK STORE</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="store.html">Shop</a></li>
+            <li><a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count"
+                        id="cart-count">0</span></a></li>
+            <li><a href="login.html" class="btn-primary" id="login-nav-link">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <section class="container" id="book-details">
+        <!-- Details injected by JS -->
+    </section>
+
+    <!-- Sample Reader Modal -->
+    <div id="sample-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="sample-text"></div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initFirebaseData();
+            const params = new URLSearchParams(window.location.search);
+            const id = parseInt(params.get('id'));
+            const book = books.find(b => b.id === id);
+
+            if (book) {
+                const container = document.getElementById('book-details');
+                container.innerHTML = `
+                    <div class="details-grid reveal">
+                        <div>
+                            <img src="${book.image}" class="details-img" onerror="this.src='https://via.placeholder.com/400x600'">
+                        </div>
+                        <div>
+                            <span class="badge">${book.category}</span>
+                            <h1 style="font-size: 3.5rem; margin-bottom: 1rem; font-family: 'Outfit';">${book.title}</h1>
+                            <p style="font-size: 1.5rem; color: var(--text-muted); margin-bottom: 2rem;">By ${book.author}</p>
+                            
+                            <div style="font-size: 2.5rem; font-weight: 800; color: var(--secondary); margin-bottom: 2rem;">$${book.price.toFixed(2)}</div>
+                            
+                            <p style="line-height: 1.8; color: var(--text-muted); margin-bottom: 3rem;">${book.description}</p>
+                            
+                            <div style="display: flex; gap: 1.5rem;">
+                                <button onclick="addToCart(${book.id})" class="btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">Add to Cart</button>
+                                <button onclick="readSample(${book.id})" class="btn-primary" style="background: var(--glass); border: 1px solid var(--glass-border); padding: 1rem 3rem; font-size: 1.1rem;">Read Sample</button>
+                            </div>
+
+                            <div style="margin-top: 4rem; padding: 2rem; background: var(--bg-card); border-radius: 15px; border-left: 4px solid var(--primary);">
+                                <h4 style="margin-bottom: 1rem;"><i class="fas fa-info-circle"></i> Digital Delivery</h4>
+                                <p style="font-size: 0.9rem; color: var(--text-muted);">This is an E-book. After purchase, you will receive a secure download link via email or WhatsApp within 24 hours.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+
+</html>
